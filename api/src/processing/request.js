@@ -127,7 +127,13 @@ export function normalizeRequest(request) {
 }
 
 export function getIP(req, prefix = 56) {
-    const strippedIP = req.ip.replace(/^::ffff:/, '');
+    
+    function fallbackIP(){
+        if(req.get('x-forwarded-for')) return req.get('x-forwarded-for');
+        return undefined;
+    }
+
+    const strippedIP =  (req.ip ?? fallbackIP()).replace(/^::ffff:/, '');
     const ip = ipaddr.parse(strippedIP);
     if (ip.kind() === 'ipv4') {
         return strippedIP;

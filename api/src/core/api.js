@@ -349,10 +349,12 @@ export const runAPI = async (express, app, __dirname, isPrimary = true) => {
         );
     });
 
-    http.createServer(app).listen({
+    http.createServer(app).listen( !env.apiSocket ? {
         port: env.apiPort,
         host: env.listenAddress,
         reusePort: env.instanceCount > 1 || undefined
+    } : {
+        path: env.apiSocket
     }, () => {
         if (isPrimary) {
             console.log(`\n` +
@@ -365,10 +367,9 @@ export const runAPI = async (express, app, __dirname, isPrimary = true) => {
                 Bright("remote: ") + git.remote + "\n" +
                 Bright("start time: ") + startTime.toUTCString() + "\n" +
                 "~~~~~~\n" +
-
-                Bright("url: ") + Bright(Cyan(env.apiURL)) + "\n" +
-                Bright("port: ") + env.apiPort + "\n"
+                Bright("url: ") + Bright(Cyan(env.apiURL))
             );
+            console.log( !env.apiSocket ? Bright("port: ") + env.apiPort + "\n" : Bright("socket: ") + env.apiSocket + "\n" )
         }
 
         if (env.apiKeyURL) {
